@@ -1,0 +1,28 @@
+==========================================
+  SO DO CAU TRUC - DU AN rug-check
+==========================================
+
+rug-check/
+|
+|-- app/
+|   |-- api/rugcheck/route.ts     <- endpoint (gate MPP 402)
+|   |-- openapi.json/route.ts     <- discovery
+|   |-- llms.txt/route.ts         <- docs agent
+|   |-- icon.svg / layout.tsx / page.tsx
+|
+|-- lib/
+|   |-- config.ts     <- MPP: token, vi nhan, gia, realm
+|   |-- chains.ts     <- cau hinh tung chain EVM (RPC, WNATIVE, factory)
+|   `-- rugcheck.ts   <- doc on-chain bang viem + suy verdict
+|
+|-- package.json (mppx 0.7.0 + viem) / tsconfig / next.config
+|-- .env.example / .gitignore / README.md
+
+THEM CHAIN MOI = them 1 entry vao CHAINS trong lib/chains.ts.
+Khong dung MPP/route/openapi (tu doc danh sach chain).
+
+CHAY:
+  npm install
+  copy .env.example .env
+  npm run dev
+==========================================
