@@ -28,6 +28,16 @@ export async function GET() {
           operationId: "rugCheck",
           summary: "On-chain rug/safety check for an EVM token (GO/CAUTION/DANGER)",
           tags: ["crypto", "security", "token", "rugcheck", "evm", "meme"],
+          "x-agent-guidance": {
+            whenToUse:
+              "Use as a go/no-go safety gate before an agent buys, swaps, or interacts with an unfamiliar ERC-20 on Ethereum, BNB Chain, or Base, especially new meme coins. The first due-diligence step in any EVM token workflow.",
+            input:
+              "POST JSON: { token (contract 0x...), chain (" + chains.join("|") + "), mode? (auto|new|mature) }. mode=auto adapts to liquidity depth; new=strict for fresh coins; mature=lenient for established tokens.",
+            output:
+              "verdict (GO|CAUTION|DANGER), reasons[], checks[] (ERC-20 validity, ownership renounced, upgradeable proxy, mint capability, LP burn), maturity, tokenInfo, notChecked[].",
+            paymentFlow:
+              "First call returns HTTP 402 with a Tempo MPP challenge. Pay with mppx (USDC.e on Tempo), then retry the same request to get 200.",
+          },
           "x-payment-info": {
             price: { mode: "fixed", amount: PRICE, currency: "USD" },
             protocols: [{ mpp: {} }],
@@ -42,11 +52,13 @@ export async function GET() {
                     token: {
                       type: "string",
                       description: "Token contract address (0x...).",
+                      examples: ["0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82"],
                     },
                     chain: {
                       type: "string",
                       enum: chains,
                       description: "EVM chain: eth, bnb, or base.",
+                      examples: ["bnb"],
                     },
                     mode: {
                       type: "string",
@@ -68,18 +80,18 @@ export async function GET() {
                   schema: {
                     type: "object",
                     properties: {
-                      type: { type: "string" },
-                      chain: { type: "string" },
-                      token: { type: "string" },
-                      tokenInfo: { type: "object" },
-                      mode: { type: "string", enum: ["new", "mature"] },
-                      maturity: { type: "object" },
-                      verdict: { type: "string", enum: ["GO", "CAUTION", "DANGER"] },
-                      reasons: { type: "array", items: { type: "string" } },
-                      checks: { type: "array", items: { type: "object" } },
-                      notChecked: { type: "array", items: { type: "string" } },
-                      explorer: { type: "string" },
-                      disclaimer: { type: "string" },
+                      type: { type: "string", description: "Always 'rugcheck'." },
+                      chain: { type: "string", description: "Chain checked." },
+                      token: { type: "string", description: "Token contract checked." },
+                      tokenInfo: { type: "object", description: "name, symbol, decimals, totalSupply." },
+                      mode: { type: "string", enum: ["new", "mature"], description: "Scoring mode actually applied." },
+                      maturity: { type: "object", description: "Liquidity-depth read used to pick mode." },
+                      verdict: { type: "string", enum: ["GO", "CAUTION", "DANGER"], description: "GO = no on-chain red flags in checks performed; CAUTION = concerning but not fatal; DANGER = serious red flag or not a standard ERC-20." },
+                      reasons: { type: "array", items: { type: "string" }, description: "Human-readable reasons behind the verdict." },
+                      checks: { type: "array", items: { type: "object" }, description: "Individual checks with id, status (ok|warn|danger|info), detail." },
+                      notChecked: { type: "array", items: { type: "string" }, description: "What this check does NOT cover (honeypot, holder concentration, etc.)." },
+                      explorer: { type: "string", description: "Block-explorer link for the token." },
+                      disclaimer: { type: "string", description: "Scope and limits of the check." },
                     },
                     required: ["type", "chain", "token", "verdict", "reasons"],
                   },
